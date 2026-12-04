@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/SiteLayout";
 import { Button } from "@/components/ui/button";
-import { MapPin, Phone, Mail, MessageCircle, Loader2, Clock } from "lucide-react";
+import { MapPin, Phone, Mail, MessageCircle, Loader2, Clock, CheckCircle2 } from "lucide-react";
 import { saveContact } from "@/lib/api";
 import { businessJsonLd, pageHead } from "@/lib/site";
 import { toast } from "sonner";
@@ -132,9 +132,9 @@ function Contact() {
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
                       transition={{ delay: 0.1, type: "spring", stiffness: 260, damping: 18 }}
-                      className="text-5xl mb-4"
+                      className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100"
                     >
-                      ✅
+                      <CheckCircle2 className="h-9 w-9 text-green-600" aria-hidden="true" />
                     </motion.div>
                     <p className="font-bold text-navy text-xl">Message Sent!</p>
                     <p className="text-muted-foreground mt-2">

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
+import { Menu, MessageCircle, Phone, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const links = [
@@ -70,13 +70,15 @@ export function Navbar() {
             rel="noreferrer"
             className="text-sm font-medium text-green-700 hover:underline flex items-center gap-1"
           >
-            💬 WhatsApp
+            <MessageCircle className="w-4 h-4" aria-hidden="true" />
+            WhatsApp
           </a>
           <a
             href="tel:+918200613891"
-            className="text-sm font-medium text-navy hover:text-orange transition-colors"
+            className="text-sm font-medium text-navy hover:text-orange transition-colors flex items-center gap-1.5"
           >
-            📞 +91 82006 13891
+            <Phone className="w-4 h-4 text-orange" aria-hidden="true" />
+            +91 82006 13891
           </a>
         </div>
 
@@ -137,12 +139,17 @@ export function Navbar() {
               <div className="pt-3 border-t space-y-2">
                 <a
                   href="https://wa.me/918200613891"
-                  className="block text-sm text-green-700 font-medium py-1"
+                  className="flex items-center gap-2 text-sm text-green-700 font-medium py-1.5"
                 >
-                  💬 WhatsApp Us
+                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                  WhatsApp Us
                 </a>
-                <a href="tel:+918200613891" className="block text-sm text-navy font-medium py-1">
-                  📞 +91 82006 13891
+                <a
+                  href="tel:+918200613891"
+                  className="flex items-center gap-2 text-sm text-navy font-medium py-1.5"
+                >
+                  <Phone className="w-4 h-4 text-orange" aria-hidden="true" />
+                  +91 82006 13891
                 </a>
               </div>
             </div>

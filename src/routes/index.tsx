@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/SiteLayout";
 import { Button } from "@/components/ui/button";
-import { Factory, Package, Truck, ShieldCheck } from "lucide-react";
+import { Factory, Package, Truck, ShieldCheck, Star } from "lucide-react";
 import { motion } from "framer-motion";
 import { AnimatedSection, AnimatedCounter } from "@/components/AnimatedSection";
 import {
@@ -27,8 +27,22 @@ export const Route = createFileRoute("/")({
   // Loaded on the server, so the product range is in the page search engines receive
   loader: async () => {
     const catalog = await loadCatalog();
-    if (!catalog) return { homeCategories: [] as HomeCategory[] };
+    if (!catalog)
+      return {
+        homeCategories: [] as HomeCategory[],
+        heroProducts: [] as HeroProduct[],
+        productCount: 0,
+      };
+    // One photo from each of the first three categories for the hero, so it shows the range
+    const heroProducts: HeroProduct[] = [];
+    for (const name of catalog.categories) {
+      const p = catalog.products.find((x) => x.category === name && x.image);
+      if (p) heroProducts.push({ name: p.name, slug: p.slug, image: p.image });
+      if (heroProducts.length === 3) break;
+    }
     return {
+      heroProducts,
+      productCount: catalog.products.length,
       homeCategories: catalog.categories
         .map((name) => {
           const inCategory = catalog.products.filter((p) => p.category === name);
@@ -55,27 +69,41 @@ export const Route = createFileRoute("/")({
 
 // A category card on the home page: a category from the database with a picture of one of its products
 type HomeCategory = { name: string; img: string; count: number };
+type HeroProduct = { name: string; slug: string; image: string };
+
+// How the three hero photos are fanned out: below the text on phones, beside it on desktop
+const heroCardLayout = [
+  { className: "left-0 top-10 lg:top-16 z-10", rotate: -8, float: 10, delay: 0.2 },
+  {
+    className:
+      "left-[calc(50%-4.5rem)] sm:left-[calc(50%-6rem)] lg:left-[calc(50%-7.5rem)] top-0 z-30",
+    rotate: 0,
+    float: 14,
+    delay: 0,
+  },
+  { className: "right-0 top-12 lg:top-20 z-20", rotate: 8, float: 8, delay: 0.4 },
+];
 
 const heroWords = ["Trusted", "Cleaning", "Solutions,"];
 
 function Home() {
   // Empty when there is nothing to show or the API could not be reached
-  const { homeCategories } = Route.useLoaderData();
+  const { homeCategories, heroProducts, productCount } = Route.useLoaderData();
 
   return (
     <SiteLayout>
       {/* ── HERO ─────────────────────────────────────────────── */}
-      <section
-        className="relative overflow-hidden bg-navy text-white"
-        style={{
-          backgroundImage: "url('/OIP (4).webp')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
-      >
-        <div className="absolute inset-0 bg-navy/75 pointer-events-none" />
+      {/* Drawn with CSS instead of a stretched photo, so it is sharp on every screen */}
+      <section className="relative isolate overflow-hidden bg-gradient-to-br from-navy via-navy to-[#13284a] text-white">
+        <div
+          className="absolute inset-0 opacity-[0.07] pointer-events-none"
+          style={{
+            backgroundImage: "radial-gradient(circle, #fff 1px, transparent 1px)",
+            backgroundSize: "28px 28px",
+          }}
+        />
         <motion.div
-          className="absolute top-0 right-0 w-[600px] h-[600px] bg-orange/20 rounded-full blur-3xl pointer-events-none"
+          className="absolute top-0 right-0 w-[260px] h-[260px] lg:w-[600px] lg:h-[600px] bg-orange/15 lg:bg-orange/20 rounded-full blur-3xl pointer-events-none"
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1, x: ["0%", "3%", "0%"], y: ["0%", "-2%", "0%"] }}
           transition={{
@@ -86,22 +114,23 @@ function Home() {
           }}
           style={{ translateY: "-33%", translateX: "25%" }}
         />
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-orange/10 rounded-full blur-3xl translate-y-1/3 pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-[220px] h-[220px] lg:w-[400px] lg:h-[400px] bg-orange/10 rounded-full blur-3xl translate-y-1/3 pointer-events-none" />
 
-        <div className="relative max-w-7xl mx-auto px-4 lg:px-8 py-24 lg:py-32 min-h-[70vh] flex items-center">
+        <div className="relative max-w-7xl mx-auto px-4 lg:px-8 pt-10 pb-12 lg:py-28 lg:min-h-[70vh] grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
           {/* LEFT — text */}
           <div className="max-w-2xl text-left">
             <motion.span
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: EASE }}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-xs font-medium mb-6 border border-white/20"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-xs font-medium mb-5 lg:mb-6 border border-white/20"
             >
-              🏭 Manufacturing Since 2017 · Gujarat
+              <Factory className="w-3.5 h-3.5 text-orange" aria-hidden="true" />
+              Manufacturing Since 2017 · Gujarat
             </motion.span>
 
             {/* Not animated: the headline must be visible as soon as the page arrives */}
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-5">
+            <h1 className="text-[2.1rem] leading-[1.15] sm:text-5xl lg:text-6xl font-bold sm:leading-tight mb-4 lg:mb-5">
               <span className="block">{heroWords.join(" ")}</span>{" "}
               <span className="text-orange block">Factory to You.</span>
             </h1>
@@ -110,7 +139,7 @@ function Home() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.7, duration: 0.5, ease: EASE }}
-              className="text-lg text-white/75 mb-8 max-w-lg leading-relaxed"
+              className="text-base lg:text-lg text-white/75 mb-7 lg:mb-8 max-w-lg leading-relaxed"
             >
               Care By Mayur manufactures premium home cleaning products — trusted by customers
               across India for quality, reliability and everyday value.
@@ -141,6 +170,65 @@ function Home() {
               </Link>
             </motion.div>
           </div>
+
+          {/* RIGHT — real product photos, gently floating (under the text on phones) */}
+          {heroProducts.length === 3 && (
+            <div
+              className="relative h-[290px] sm:h-[380px] lg:h-[460px] w-full max-w-[21rem] sm:max-w-md mx-auto lg:max-w-none"
+              aria-label="Some of our products"
+            >
+              {heroProducts.map((p, i) => {
+                const l = heroCardLayout[i];
+                return (
+                  <motion.div
+                    key={p.slug}
+                    className={`absolute w-36 sm:w-48 lg:w-60 ${l.className}`}
+                    initial={{ opacity: 0, y: 40, rotate: l.rotate }}
+                    animate={{ opacity: 1, y: [0, -l.float, 0], rotate: l.rotate }}
+                    transition={{
+                      opacity: { duration: 0.6, delay: 0.3 + l.delay },
+                      y: {
+                        duration: 6 + i,
+                        delay: 0.3 + l.delay,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      },
+                    }}
+                  >
+                    <Link
+                      to="/products/$slug"
+                      params={{ slug: p.slug }}
+                      className="group block rounded-2xl lg:rounded-3xl bg-white p-1.5 lg:p-2 shadow-2xl shadow-black/40 ring-1 ring-white/10 transition-transform duration-300 hover:-translate-y-2"
+                    >
+                      <img
+                        src={optimizedImage(p.image, 480, "c_fill,h_600,g_auto")}
+                        alt={p.name}
+                        width={480}
+                        height={600}
+                        decoding="async"
+                        className="w-full aspect-[4/5] object-cover rounded-xl lg:rounded-2xl"
+                      />
+                      <span className="block px-1.5 lg:px-2 pt-1.5 lg:pt-2 pb-0.5 lg:pb-1 text-xs lg:text-sm font-semibold text-navy truncate group-hover:text-orange transition-colors">
+                        {p.name}
+                      </span>
+                    </Link>
+                  </motion.div>
+                );
+              })}
+              {productCount > 0 && (
+                <div className="absolute bottom-0 inset-x-0 z-40 flex justify-center">
+                  <motion.div
+                    className="rounded-full bg-orange px-4 py-1.5 lg:px-5 lg:py-2 text-xs lg:text-sm font-semibold shadow-lg"
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 1, duration: 0.4, ease: EASE }}
+                  >
+                    {productCount} products · Retail & Bulk
+                  </motion.div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </section>
 
@@ -286,7 +374,8 @@ function Home() {
             variants={staggerContainer(0.1)}
           >
             {[
-              { value: 6, suffix: "+", label: "Products" },
+              // Counted from the products in the admin, so it is always right
+              ...(productCount > 0 ? [{ value: productCount, suffix: "", label: "Products" }] : []),
               { value: 2017, suffix: "", label: "Established" },
               { value: 100, suffix: "%", label: "Quality Checked" },
               { value: 24, suffix: "hr", label: "Response Time" },
@@ -340,7 +429,15 @@ function Home() {
             ].map((t) => (
               <motion.div key={t.name} variants={fadeUpSmall}>
                 <div className="bg-white rounded-2xl p-6 border border-border hover:shadow-lg transition-shadow h-full">
-                  <div className="text-orange text-lg mb-3">★★★★★</div>
+                  <div className="flex gap-0.5 mb-3" aria-label="5 out of 5 stars">
+                    {[0, 1, 2, 3, 4].map((n) => (
+                      <Star
+                        key={n}
+                        className="w-4 h-4 fill-orange text-orange"
+                        aria-hidden="true"
+                      />
+                    ))}
+                  </div>
                   <p className="text-sm text-navy/80 italic leading-relaxed mb-5">"{t.quote}"</p>
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-orange/20 flex items-center justify-center font-bold text-orange">
@@ -359,7 +456,8 @@ function Home() {
       </section>
 
       {/* ── BOTTOM CTA ───────────────────────────────────────── */}
-      <section className="py-20">
+      {/* No top padding: the testimonials above already leave enough space */}
+      <section className="pb-16">
         <div className="max-w-4xl mx-auto px-4 lg:px-8">
           <AnimatedSection variants={scaleIn}>
             <div className="bg-gradient-to-br from-navy to-navy/90 rounded-3xl p-10 text-white text-center shadow-2xl">

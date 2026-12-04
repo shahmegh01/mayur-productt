@@ -1,18 +1,73 @@
+import { useEffect, useState } from "react";
+import { useLocation } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 
+// On phones and tablets the floating button would sit on top of form fields and the
+// Send button. While any form is on screen it slides away; those pages have their own
+// WhatsApp link, and the button comes back as soon as the form is scrolled past.
+function useFormOnScreen() {
+  const { pathname } = useLocation();
+  const [formVisible, setFormVisible] = useState(false);
+
+  useEffect(() => {
+    setFormVisible(false);
+    if (typeof IntersectionObserver === "undefined") return;
+    const small = window.matchMedia("(max-width: 1023px)");
+    const onScreen = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) onScreen.add(e.target);
+        else onScreen.delete(e.target);
+      }
+      setFormVisible(small.matches && onScreen.size > 0);
+    });
+    // The new page is rendered by the time this runs; a form can also appear later
+    // (a product page loading), so look again whenever the page changes.
+    const watched = new Set<Element>();
+    const scan = () =>
+      document.querySelectorAll("main form").forEach((f) => {
+        if (!watched.has(f)) {
+          watched.add(f);
+          io.observe(f);
+        }
+      });
+    scan();
+    const mo = new MutationObserver(scan);
+    const main = document.querySelector("main");
+    if (main) mo.observe(main, { childList: true, subtree: true });
+    const onResize = () => setFormVisible(small.matches && onScreen.size > 0);
+    small.addEventListener("change", onResize);
+    return () => {
+      io.disconnect();
+      mo.disconnect();
+      small.removeEventListener("change", onResize);
+    };
+  }, [pathname]);
+
+  return formVisible;
+}
+
 export function WhatsAppButton() {
+  const hidden = useFormOnScreen();
+
   return (
     <motion.a
       href="https://wa.me/918200613891"
       target="_blank"
       rel="noreferrer"
       aria-label="Chat on WhatsApp"
+      aria-hidden={hidden || undefined}
+      tabIndex={hidden ? -1 : undefined}
       initial={{ scale: 0, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      transition={{ delay: 0.8, type: "spring", stiffness: 260, damping: 20 }}
+      animate={hidden ? { scale: 0.6, opacity: 0, y: 24 } : { scale: 1, opacity: 1, y: 0 }}
+      transition={
+        hidden ? { duration: 0.2 } : { delay: 0.3, type: "spring", stiffness: 260, damping: 20 }
+      }
       whileHover={{ scale: 1.08 }}
       whileTap={{ scale: 0.95 }}
-      className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-green-500 hover:bg-green-600 shadow-xl flex items-center justify-center"
+      className={`fixed bottom-5 right-5 lg:bottom-6 lg:right-6 z-50 w-14 h-14 rounded-full bg-green-500 hover:bg-green-600 shadow-xl flex items-center justify-center ${
+        hidden ? "pointer-events-none" : ""
+      }`}
     >
       <motion.span
         className="absolute inset-0 rounded-full bg-green-500"
