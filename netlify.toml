@@ -1,12 +1,15 @@
+# mayurproducts.in now runs on its own server (since 2026-12-04).
+# This old Netlify copy no longer builds the app; it only sends every visitor,
+# and search engines, to the same page on mayurproducts.in with a permanent (301) redirect.
 [build]
-  publish = "dist/client"
-  functions = "dist/server"
+  command = "mkdir -p netlify-redirect && echo 'Moved to https://mayurproducts.in' > netlify-redirect/index.html"
+  publish = "netlify-redirect"
 
 [[redirects]]
   from = "/*"
-  to = "/.netlify/functions/server"
-  status = 200
+  to = "https://mayurproducts.in/:splat"
+  status = 301
+  force = true
 
 [build.environment]
   SECRETS_SCAN_ENABLED = "false"
-  NITRO_PRESET = "netlify"
