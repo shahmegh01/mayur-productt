@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
+import { loadCatalog } from "@/lib/site";
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
@@ -13,6 +14,11 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/about", priority: "0.7" },
           { path: "/contact", priority: "0.7" },
         ];
+        // One entry per product page; if the API is down the main pages are still listed
+        const catalog = await loadCatalog();
+        for (const p of catalog?.products ?? []) {
+          entries.push({ path: `/products/${p.slug}`, priority: "0.8" });
+        }
         const xml = [
           `<?xml version="1.0" encoding="UTF-8"?>`,
           `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,

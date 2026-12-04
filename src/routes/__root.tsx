@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
+import { DEFAULT_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -60,11 +61,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Care By Mayur — Premium Home Cleaning Products" },
-      {
-        name: "description",
-        content: "Premium home cleaning products by Navkar Chemicals, Gujarat.",
-      },
+      { title: "Care By Mayur | Home Cleaning Products Manufacturer in Gujarat" },
+      { name: "description", content: DEFAULT_DESCRIPTION },
+      { property: "og:site_name", content: SITE_NAME },
+      { property: "og:locale", content: "en_IN" },
+      { name: "theme-color", content: "#0A1628" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

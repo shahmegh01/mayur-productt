@@ -1,4 +1,17 @@
-const BASE = import.meta.env.VITE_API_URL || "https://hilarious-kulfi-722916.netlify.app";
+const PUBLIC_BASE = import.meta.env.VITE_API_URL || "https://hilarious-kulfi-722916.netlify.app";
+
+// When a page is rendered on the server, it can reach the API on the same machine directly
+// (API_INTERNAL_URL, e.g. http://127.0.0.1:5050) instead of going out to the internet and back.
+function apiBase(): string {
+  if (typeof window !== "undefined") return PUBLIC_BASE;
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process
+    ?.env;
+  return env?.API_INTERNAL_URL || PUBLIC_BASE;
+}
+
+// Product and category lists are small; if the API takes longer than this, show the
+// "try again" message instead of leaving the page hanging
+const READ_TIMEOUT_MS = 8000;
 
 // status is the HTTP status, or 0 when the request never reached the server
 export class ApiError extends Error {
@@ -34,7 +47,7 @@ async function req<T>(path: string, options?: RequestInit): Promise<T> {
 
   let res: Response;
   try {
-    res = await fetch(`${BASE}${path}`, finalOptions);
+    res = await fetch(`${apiBase()}${path}`, finalOptions);
   } catch {
     throw new ApiError("Could not reach the server. Check your connection and try again.", 0);
   }
@@ -99,7 +112,7 @@ export async function login(username: string, password: string) {
 }
 
 export async function getCategories() {
-  return req<Category[]>("/api/categories");
+  return req<Category[]>("/api/categories", { signal: AbortSignal.timeout(READ_TIMEOUT_MS) });
 }
 
 export async function verifyToken() {
@@ -125,7 +138,7 @@ export async function deleteCategory(id: number) {
 }
 
 export async function getProducts() {
-  return req<Product[]>("/api/products");
+  return req<Product[]>("/api/products", { signal: AbortSignal.timeout(READ_TIMEOUT_MS) });
 }
 
 export async function addProduct(data: FormData) {

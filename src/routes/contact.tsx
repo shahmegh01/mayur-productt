@@ -4,6 +4,7 @@ import { SiteLayout } from "@/components/SiteLayout";
 import { Button } from "@/components/ui/button";
 import { MapPin, Phone, Mail, MessageCircle, Loader2, Clock } from "lucide-react";
 import { saveContact } from "@/lib/api";
+import { businessJsonLd, pageHead } from "@/lib/site";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { AnimatedSection } from "@/components/AnimatedSection";
@@ -17,7 +18,16 @@ import {
 } from "@/lib/motion";
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({ meta: [{ title: "Contact — Care By Mayur" }] }),
+  head: () => {
+    const head = pageHead({
+      title: "Contact Us | Care By Mayur, Chhatral GIDC, Gujarat",
+      description:
+        "Call or WhatsApp +91 82006 13891, email navkarchemicals.info@gmail.com, or visit our factory at G.I.D.C. Chhatral, Gandhinagar, Gujarat for product and bulk enquiries.",
+      path: "/contact",
+    });
+    head.meta.push({ "script:ld+json": businessJsonLd } as never);
+    return head;
+  },
   component: Contact,
 });
 
@@ -67,7 +77,8 @@ function Contact() {
     {
       icon: MapPin,
       label: "Address",
-      value: "22-23, Shreji Estate, Nr. Ambavpura Road, G.I.D.C Chhatral, Chhatral",
+      value:
+        "22-23, Shreji Estate, Nr. Ambavpura Road, G.I.D.C. Chhatral, Ta. Kalol, Dist. Gandhinagar, Gujarat 382729",
       href: undefined,
     },
     { icon: Phone, label: "Phone", value: "+91 82006 13891", href: "tel:+918200613891" },
@@ -90,14 +101,7 @@ function Contact() {
       {/* Hero */}
       <section className="bg-navy text-white py-14">
         <div className="max-w-3xl mx-auto px-4 text-center">
-          <motion.h1
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: EASE }}
-            className="text-4xl md:text-5xl font-bold mb-3"
-          >
-            Let's Talk
-          </motion.h1>
+          <h1 className="text-4xl md:text-5xl font-bold mb-3">Let's Talk</h1>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}

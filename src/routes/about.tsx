@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageHead } from "@/lib/site";
 import { SiteLayout } from "@/components/SiteLayout";
 import { Button } from "@/components/ui/button";
 import { Factory, ShieldCheck, Handshake } from "lucide-react";
@@ -15,15 +16,13 @@ import {
 } from "@/lib/motion";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({
-    meta: [
-      { title: "About — Care By Mayur" },
-      {
-        name: "description",
-        content: "Building trusted home cleaning products in Gujarat since 2017.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "About Us | Care By Mayur, Navkar Chemicals, Chhatral, Gujarat",
+      description:
+        "Care By Mayur has made home cleaning products in Chhatral, Gujarat since 2017. Meet the founder and see how Navkar Chemicals tests every batch.",
+      path: "/about",
+    }),
   component: About,
 });
 
@@ -58,14 +57,7 @@ function About() {
       {/* Hero */}
       <section className="bg-navy text-white py-16">
         <div className="max-w-5xl mx-auto px-4 lg:px-8 text-center">
-          <motion.h1
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: EASE }}
-            className="text-4xl md:text-5xl font-bold mb-3"
-          >
-            About Care By Mayur
-          </motion.h1>
+          <h1 className="text-4xl md:text-5xl font-bold mb-3">About Care By Mayur</h1>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}

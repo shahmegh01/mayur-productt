@@ -70,7 +70,10 @@ export function Footer() {
           <ul className="space-y-3 text-sm text-white/80">
             <li className="flex items-start gap-2">
               <span className="mt-0.5">📍</span>
-              <span>22-23, Shreji Estate, Nr. Ambavpura Road, G.I.D.C Chhatral, Chhatral</span>
+              <span>
+                22-23, Shreji Estate, Nr. Ambavpura Road, G.I.D.C. Chhatral, Ta. Kalol, Dist.
+                Gandhinagar, Gujarat 382729
+              </span>
             </li>
             <li>
               📞{" "}

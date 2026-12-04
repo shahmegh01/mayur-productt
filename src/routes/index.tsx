@@ -1,11 +1,16 @@
-import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/SiteLayout";
 import { Button } from "@/components/ui/button";
 import { Factory, Package, Truck, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
 import { AnimatedSection, AnimatedCounter } from "@/components/AnimatedSection";
-import { getCategories, getProducts } from "@/lib/api";
+import {
+  DEFAULT_DESCRIPTION,
+  businessJsonLd,
+  loadCatalog,
+  optimizedImage,
+  pageHead,
+} from "@/lib/site";
 import {
   fadeUp,
   fadeUpSmall,
@@ -19,15 +24,32 @@ import {
 } from "@/lib/motion";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Care By Mayur — Premium Home Cleaning Products" },
-      {
-        name: "description",
-        content: "Premium home cleaning products by Navkar Chemicals, Gujarat.",
-      },
-    ],
-  }),
+  // Loaded on the server, so the product range is in the page search engines receive
+  loader: async () => {
+    const catalog = await loadCatalog();
+    if (!catalog) return { homeCategories: [] as HomeCategory[] };
+    return {
+      homeCategories: catalog.categories
+        .map((name) => {
+          const inCategory = catalog.products.filter((p) => p.category === name);
+          return {
+            name,
+            img: inCategory.find((p) => p.image)?.image ?? "",
+            count: inCategory.length,
+          };
+        })
+        .filter((c) => c.count > 0),
+    };
+  },
+  head: () => {
+    const head = pageHead({
+      title: "Care By Mayur | Home Cleaning Products Manufacturer in Gujarat",
+      description: DEFAULT_DESCRIPTION,
+      path: "/",
+    });
+    head.meta.push({ "script:ld+json": businessJsonLd } as never);
+    return head;
+  },
   component: Home,
 });
 
@@ -37,34 +59,8 @@ type HomeCategory = { name: string; img: string; count: number };
 const heroWords = ["Trusted", "Cleaning", "Solutions,"];
 
 function Home() {
-  // null while loading; empty when there is nothing to show or the API could not be reached
-  const [homeCategories, setHomeCategories] = useState<HomeCategory[] | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    Promise.all([getCategories(), getProducts()])
-      .then(([cats, prods]) => {
-        if (cancelled) return;
-        setHomeCategories(
-          cats
-            .map((c) => {
-              const inCategory = prods.filter((p) => p.category === c.name);
-              return {
-                name: c.name,
-                img: inCategory.find((p) => p.image)?.image ?? "",
-                count: inCategory.length,
-              };
-            })
-            .filter((c) => c.count > 0),
-        );
-      })
-      .catch(() => {
-        if (!cancelled) setHomeCategories([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  // Empty when there is nothing to show or the API could not be reached
+  const { homeCategories } = Route.useLoaderData();
 
   return (
     <SiteLayout>
@@ -104,34 +100,10 @@ function Home() {
               🏭 Manufacturing Since 2017 · Gujarat
             </motion.span>
 
+            {/* Not animated: the headline must be visible as soon as the page arrives */}
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-5">
-              <motion.span
-                className="block"
-                initial="hidden"
-                animate="show"
-                variants={staggerContainer(0.12, 0.15)}
-              >
-                {heroWords.map((w, i) => (
-                  <motion.span
-                    key={w}
-                    className="inline-block mr-3"
-                    variants={{
-                      hidden: { opacity: 0, y: 18 },
-                      show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
-                    }}
-                  >
-                    {w}
-                  </motion.span>
-                ))}
-              </motion.span>
-              <motion.span
-                className="text-orange block"
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.55, duration: 0.5, ease: EASE }}
-              >
-                Factory to You.
-              </motion.span>
+              <span className="block">{heroWords.join(" ")}</span>{" "}
+              <span className="text-orange block">Factory to You.</span>
             </h1>
 
             <motion.p
@@ -193,22 +165,7 @@ function Home() {
             <p className="text-muted-foreground">Manufactured with care, trusted in every home</p>
           </AnimatedSection>
 
-          {homeCategories === null ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5" aria-hidden="true">
-              {[0, 1, 2].map((i) => (
-                <div
-                  key={i}
-                  className="rounded-2xl border border-border bg-white overflow-hidden animate-pulse"
-                >
-                  <div className="w-full h-48 bg-muted" />
-                  <div className="p-6 space-y-2">
-                    <div className="h-5 w-1/2 rounded bg-muted" />
-                    <div className="h-4 w-1/3 rounded bg-muted" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
+          {homeCategories.length > 0 && (
             <motion.div
               className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"
               initial="hidden"
@@ -218,12 +175,20 @@ function Home() {
             >
               {homeCategories.map((c) => (
                 <motion.div key={c.name} variants={fadeUpSmall}>
-                  <div className="group block rounded-2xl border border-border bg-white hover:shadow-xl hover:border-orange/30 transition-all duration-300 hover:-translate-y-1 overflow-hidden">
+                  <Link
+                    to="/products"
+                    search={{ category: c.name }}
+                    className="group block rounded-2xl border border-border bg-white hover:shadow-xl hover:border-orange/30 transition-all duration-300 hover:-translate-y-1 overflow-hidden"
+                  >
                     <div className="w-full h-48 relative overflow-hidden bg-muted">
                       {c.img && (
                         <motion.img
-                          src={c.img}
+                          src={optimizedImage(c.img, 600)}
                           alt={c.name}
+                          width={600}
+                          height={384}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover"
                           whileHover={{ scale: 1.05 }}
                           transition={{ duration: 0.3 }}
@@ -236,7 +201,7 @@ function Home() {
                         {c.count} product{c.count !== 1 ? "s" : ""}
                       </p>
                     </div>
-                  </div>
+                  </Link>
                 </motion.div>
               ))}
             </motion.div>
